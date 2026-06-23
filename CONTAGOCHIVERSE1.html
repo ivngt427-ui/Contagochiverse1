@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Contagochi · Sistema de Aprendizaje Contable</title>
+    <style>
+        /* FUENTE PIXELADA DE ALTA DENSIDAD PARA 16-BIT */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        /* ===== RESET + ENTORNO GRAFICO 16-BIT ===== */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            font-family: 'Press Start 2P', monospace;
+            user-select: none;
+        }
+
+        body {
+            /* Fondo inspirado en interfaces de sistemas operativos y estaciones de trabajo de los 90s */
+            background: #000000;
+            background-image: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)),
+                radial-gradient(circle, #B84000 10%, #000000 80%);
+            background-size: 100% 4px, 6px 100%, 100% 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: #F8F8F8;
+        }
+
+        /* GABINETE HÍBRIDO (Consola de Mesa / Estación Arcade) */
+        .arcade-cabinet {
+            max-width: 850px;
+            width: 100%;
+            background: linear-gradient(135deg, #B84000 0%, #F83800 50%, #B84000 100%);
+            border: 6px solid #F8F8F8;
+            box-shadow: 
+                0px 0px 0px 6px #000000,
+                8px 16px 0px rgba(0, 0, 0, 0.4);
+            padding: 1.8rem;
+            position: relative;
+        }
+
+        /* PANTALLA CRT SUPER VHG (Súper Nintendo / Neo Geo) */
+        .screen-container {
+            background-color: #000000;
+            border: 5px solid #F8B8F8;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.95);
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        /* TEXTOS CON SOMBRAS MULTICAPA DE ENTORNOS DE PELEA */
+        h1, h2, h3 { 
+            font-weight: normal; 
+            text-transform: uppercase; 
+            text-align: center;
+            color: #F8F800;
+            letter-spacing: -1px;
+        }
+        h1 { 
+            font-size: 1.8rem; 
+            margin-bottom: 0.8rem; 
+            text-shadow: 3px 3px 0px #0000F8, -1px -1px 0px #000; 
+        }
+        h2 { font-size: 1.2rem; color: #F8F8F8; text-shadow: 2px 2px #000; }
+
+        .flex-row { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; align-items: center; }
+        
+        /* BOTONES ARCADE INTERACTIVOS (Sombreado 3D por código) */
+        .btn {
+            background: linear-gradient(to bottom, #F8F8F8 0%, #B8B8F8 100%);
+            border: 4px solid #000000;
+            color: #000000;
+            font-size: 0.8rem;
+            padding: 0.8rem 1.2rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0px 4px 0px #000;
+            position: relative;
+            transition: none;
+        }
+        .btn:active {
+            top: 4px;
+            box-shadow: 0px 0px 0px #000;
+        }
+        
+        /* BOTONES DE COLORES TOTALMENTE SATURADOS (ESTILO PANEL NEO-GEO) */
+        .btn-yellow { background: linear-gradient(to bottom, #F8F800 0%, #F8B800 100%); color: #000; }
+        .btn-cyan { background: linear-gradient(to bottom, #00B8F8 0%, #0000F8 100%); color: #FFF; }
+        .btn-green { background: linear-gradient(to bottom, #F8F800 0%, #00B800 100%); color: #000; }
+        .btn-pink { background: linear-gradient(to bottom, #F8B8F8 0%, #B800F8 100%); color: #FFF; }
+        .btn-red { background: linear-gradient(to bottom, #F83800 0%, #B84000 100%); color: #FFF; }
+        .btn-purple { background: linear-gradient(to bottom, #B800F8 0%, #0000F8 100%); color: #FFF; }
+        .btn-orange { background: linear-gradient(to bottom, #F8B800 0%, #F83800 100%); color: #000; }
+        
+        .btn:disabled { 
+            background: #B8B8F8 !important; 
+            color: #000000 !important; 
+            opacity: 0.5; 
+            cursor: not-allowed;
+            box-shadow: none;
+            top: 4px;
+        }
+
+        /* VENTANAS JRPG (Fondo azul degradado clásico de Final Fantasy) */
+        .card {
+            background: linear-gradient(to bottom, #0000F8 0%, #000000 100%);
+            border: 3px solid #F8F8F8;
+            box-shadow: inset -2px -2px 0px #B8B8F8, inset 2px 2px 0px #000, 4px 4px 0px rgba(0,0,0,0.5);
+            padding: 1.2rem;
+            margin: 0.8rem 0;
+        }
+
+        /* BADGES ESTILO INDICADOR DE PUNTOS DE AVENTURA */
+        .badge {
+            background: #000000;
+            padding: 0.4rem 0.8rem;
+            color: #F8F800;
+            font-size: 0.8rem;
+            border: 3px solid #F8F8F8;
+            box-shadow: 2px 2px 0px #000;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .pixel-text { font-size: 0.75rem; color: #F8F8F8; line-height: 1.6; text-shadow: 1px 1px 0 #000; }
+
+        /* INPUTS CON MARCO BISELADO */
+        .pixel-input {
+            background: #000000;
+            border: 3px solid #F8B8F8;
+            box-shadow: inset 3px 3px 0px rgba(0,0,0,0.8);
+            padding: 0.6rem;
+            font-size: 0.8rem;
+            color: #F8F800;
+            width: 100%;
+            max-width: 350px;
+            outline: none;
+            text-transform: uppercase;
+        }
+
+        /* SELECTOR DE MASCOTA CON TEXTURA DE MARCO SELECCIONADO */
+        .pet-selector { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin: 0.8rem 0; }
+        .pet-option {
+            background: linear-gradient(135deg, #000 0%, #0000F8 100%);
+            border: 4px solid #B8B8F8;
+            padding: 0.6rem;
+            cursor: pointer;
+            text-align: center;
+            min-width: 110px;
+            box-shadow: 3px 3px 0px #000;
+        }
+        .pet-option.selected { 
+            border-color: #F8F800; 
+            background: linear-gradient(135deg, #F83800 0%, #B84000 100%); 
+        }
+        .pet-option .name { color: #F8F8F8; font-size: 0.6rem; display: block; margin-top: 5px; }
+
+        .pet-preview { background: #000; border: 4px solid #F83800; padding: 1rem; text-align: center; margin: 0.5rem 0; }
+        .pet-preview .big-render { transform: scale(2.8); display: inline-block; margin: 1.5rem 0; animation: bounce16 1.2s steps(4) infinite; }
+        
+        @keyframes bounce16 { 
+            0%, 100% { transform: scale(2.8) translateY(0); } 
+            50% { transform: scale(2.8) translateY(-6px); } 
+        }
+
+        /* PANEL CENTRAL VIRTUAL PET ADVANCED */
+        .mascota-panel { 
+            background: radial-gradient(circle, #B8B8F8 10%, #000000 90%); 
+            border: 4px solid #F8F8F8; 
+            padding: 1.5rem; 
+            text-align: center; 
+            box-shadow: inset 0 0 15px #000;
+        }
+        .mascota-panel .big-render { transform: scale(4); display: inline-block; margin: 2rem 0; }
+        .mascota-panel .nombre { color: #F8F800; font-size: 1.2rem; text-shadow: 2px 2px #000; }
+        .mascota-panel .etapa { color: #F8F8F8; font-size: 0.75rem; margin-top: 4px; }
+
+        /* BARRAS DE ESTADÍSTICAS METÁLICAS */
+        .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.8rem; margin-top: 0.8rem;}
+        .stat-box { background: #000000; border: 3px solid #F8F8F8; padding: 0.6rem; box-shadow: inset 2px 2px 0px rgba(255,255,255,0.2); }
+        .stat-header { display: flex; justify-content: space-between; color: #F8F8F8; font-size: 0.55rem; }
+        .stat-bar { background: #111; height: 18px; border: 2px solid #F8F8F8; padding: 2px; position: relative; margin-top: 4px;}
+        .stat-fill { 
+            height: 100%; 
+            width: 0%; 
+            transition: width 0.3s ease-out; 
+            background-image: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(0,0,0,0.3) 100%);
+        }
+        
+        .fill-felicidad { background-color: #B800F8; }
+        .fill-hambre { background-color: #F83800; } 
+        .fill-energia { background-color: #0000F8; }
+
+        /* CUADRÍCULA DE SELECCIÓN DE LECCIONES */
+        .lessons-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 0.6rem; }
+        .lesson-card {
+            background: linear-gradient(to bottom, #000 0%, #222 100%);
+            border: 3px solid #F8B8F8;
+            padding: 0.6rem 0.2rem;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px #000;
+        }
+        .lesson-card.active { border-color: #F8F800; background: linear-gradient(to bottom, #0000F8 0%, #000 100%); }
+        .lesson-card.locked { opacity: 0.35; cursor: not-allowed; border-color: #F83800; }
+        .lesson-card .name { color: #F8F8F8; font-size: 0.55rem; margin-top: 5px; }
+        .lesson-card .status { font-size: 0.5rem; font-weight: bold; margin-top: 2px;}
+        
+        .status-disp { color: #F8F800; }
+        .status-done { color: #00B800; }
+        .status-lock { color: #F83800; }
+
+        /* PANTALLA QUIZ MODO RETRO COMPETICIÓN */
+        .quiz-view {
+            background: linear-gradient(to bottom, #000000 0%, #0000F8 100%);
+            border: 5px solid #F8F800;
+            padding: 1.5rem;
+        }
+        .quiz-question { color: #F8F800; font-size: 0.9rem; text-align: center; margin-bottom: 1.2rem; line-height: 1.5; text-shadow: 2px 2px #000; }
+        .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; width: 100%; }
+        
+        .opt-btn {
+            background: #000000;
+            border: 3px solid #F8F8F8;
+            color: #F8F8F8;
+            padding: 0.8rem;
+            font-size: 0.65rem;
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .opt-btn:hover { border-color: #F8F800; background: #B84000; }
+        .opt-btn.correct { background: #00B800 !important; color: #000 !important; }
+        .opt-btn.wrong { background: #F83800 !important; color: #FFF !important; }
+        .quiz-feedback { color: #F8F8F8; font-size: 0.75rem; text-align: center; margin: 1rem 0; text-shadow: 1px 1px #000;}
+
+        /* EXAM CARD */
+        .exam-card { background: linear-gradient(135deg, #000000 0%, #F83800 100%); border: 4px solid #F8F800; padding: 1.2rem; text-align: center; cursor: pointer; }
+        .exam-card.locked { opacity: 0.4; pointer-events: none; border-color: #F83800; }
+
+        /* BAZAR MULTI-ITEMS */
+        .shop-tabs { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.8rem; }
+        .shop-tab {
+            background: #000; border: 3px solid #F8F8F8; padding: 0.4rem 0.8rem; cursor: pointer; color: #FFF; font-size: 0.65rem;
+        }
+        .shop-tab.active { border-color: #F8F800; background: #F83800; }
+        .shop-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.6rem; }
+        .shop-item {
+            background: rgba(0,0,0,0.6); border: 3px solid #F8B8F8; padding: 0.5rem; text-align: center; cursor: pointer;
+        }
+        .shop-item.owned { border-color: #00B800; }
+        .shop-item.equipped { border-color: #F8F800; background: #B84000; }
+        .shop-item .name { color: #FFF; font-size: 0.5rem; display: block; margin-top: 4px; }
+        .shop-item .price { color: #F8F800; font-size: 0.5rem; display: block; }
+
+        /* CERTIFICADO CON COMPOSICIÓN DE MARCO CLÁSICO */
+        .cert-wrapper {
+            background: #000; border: 8px double #F8F8F8; padding: 2rem; text-align: center;
+        }
+        .cert-wrapper h2 { color: #F8F800; font-size: 1.4rem; margin-bottom: 1rem; }
+        .cert-wrapper .cert-name { font-size: 1.5rem; color: #F8B800; margin: 1.5rem 0; text-shadow: 2px 2px #000; }
+
+        /* CONTENEDOR IFRAME EXTENDIDO */
+        .game-iframe-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+        }
+        .game-iframe-container iframe { width: 100%; height: 100%; max-width: 1024px; max-height: 640px; border: 6px solid #F8F800; }
+
+        /* ============================================================
+           SPRITES PIXEL ART COMPUESTOS DE 16-BIT (MÁS RESOLUCIÓN INTERNA)
+           ============================================================ */
+        .icon-coin {
+            background: #F8F800; width: 14px; height: 14px; display: inline-block; vertical-align: middle;
+            box-shadow: inset -2px -2px #F8B800, inset 2px 2px #FFF, 0px 0px 0px 2px #000;
+            border-radius: 50%;
+        }
+
+        .sprite-render { width: 32px; height: 32px; display: inline-block; position: relative; }
+        
+        /* Simulación de degradados por bloques y detalles avanzados de sombreado */
+        .sp-egg {
+            background: radial-gradient(circle at 35% 35%, #FFF 15%, #F8B8F8 45%, #B800F8 85%);
+            border-radius: 45% 45% 35% 35%; border: 3px solid #000; box-shadow: 3px 3px 0px rgba(0,0,0,0.3);
+        }
+        .sp-baby { background: linear-gradient(135deg, #F8F800, #F83800); border: 3px solid #000; border-radius: 4px; box-shadow: inset -3px -3px 0 #B84000; }
+        .sp-kid { background: linear-gradient(to right, #00B800, #F8F800); border: 3px solid #000; clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%); }
+        .sp-teen { background: linear-gradient(to bottom, #0000F8, #F8B8F8); border: 3px solid #000; border-radius: 50% 50% 0 0; }
+        .sp-adult { background: linear-gradient(135deg, #B800F8, #F83800, #F8F800); border: 3px solid #000; box-shadow: inset 4px 4px 0 rgba(255,255,255,0.4); }
+        .sp-grad { background: #F8F8F8; border: 3px solid #000; box-shadow: inset 0 12px 0 #000, 0 4px 0 #B84000; }
+
+        /* Capas complejas para disfraces híbridos */
+        .sp-panda { background: linear-gradient(to bottom, #000 25%, #FFF 25%, #FFF 75%, #000 75%); border: 3px solid #000; box-shadow: inset -4px 0px #B8B8F8, inset 4px 0px #FFF; }
+        .sp-ajolote { background: linear-gradient(135deg, #F8B8F8 0%, #B800F8 100%); border: 3px solid #000; box-shadow: inset -3px -3px 0px #F83800; }
+        .sp-pez { background: linear-gradient(90deg, #0000F8 0%, #00B8F8 70%, #F83800 100%); border: 3px solid #000; clip-path: preserve-3d; }
+        .sp-hamster { background: linear-gradient(to bottom, #B84000 0%, #F8B800 100%); border: 3px solid #000; border-radius: 6px; }
+
+        @media (max-width: 640px) {
+            * { font-size: 90%; }
+            .lessons-grid { grid-template-columns: repeat(2,1fr); }
+            .shop-grid { grid-template-columns: repeat(2,1fr); }
+            .quiz-options { grid-template-columns: 1fr; }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="arcade-cabinet" id="app">
+    <div class="screen-container">
+
+        <!-- ===== INTERFAZ DE REGISTRO ===== -->
+        <div id="pantallaRegistro">
+            <h1>[ CONTAGOCHI ]</h1>
+            <div class="pixel-text text-center" style="color:#F8F800; font-size:0.65rem; margin-bottom:1.5rem;">SISTEMA DE SIMULACIÓN Y APRENDIZAJE CONTABLE</div>
+
+            <div class="card">
+                <label class="pixel-text">&gt; NOMBRE DEL ALUMNO:</label><br><br>
+                <input type="text" class="pixel-input" id="inputNombre" placeholder="TU NOMBRE" maxlength="25" />
+            </div>
+
+            <div class="card">
+                <label class="pixel-text">&gt; SELECCIONAR MASCOTA INICIAL:</label>
+                <div class="pet-selector" id="petSelector">
+                    <div class="pet-option" data-pet="panda"><div class="sprite-render sp-panda"></div><span class="name">PANDA</span></div>
+                    <div class="pet-option" data-pet="ajolote"><div class="sprite-render sp-ajolote"></div><span class="name">AJOLOTE</span></div>
+                    <div class="pet-option" data-pet="pez"><div class="sprite-render sp-pez"></div><span class="name">PEZ</span></div>
+                    <div class="pet-option" data-pet="hamster"><div class="sprite-render sp-hamster"></div><span class="name">HÁMSTER</span></div>
+                </div>
+                <div class="pet-preview">
+                    <div class="big-render" id="petPreviewSprite"><div class="sp-egg"></div></div>
+                    <div style="color:#F8F800; font-size:0.7rem;" id="petPreviewName">MODO ESPERA</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label class="pixel-text">&gt; NOMBRE DE LA MASCOTA:</label><br><br>
+                <input type="text" class="pixel-input" id="inputMascota" placeholder="NOMBRE" maxlength="15" />
+            </div>
+
+            <div class="flex-row" style="margin-top: 1.5rem;">
+                <button class="btn btn-green" id="btnIniciar">INICIAR SISTEMA</button>
+            </div>
+            <div id="registroFeedback" class="pixel-text text-center" style="color:#F83800; min-height:1rem; margin-top:0.5rem;"></div>
+        </div>
+
+        <!-- ===== PANEL DE CONTROL PRINCIPAL ===== -->
+        <div id="pantallaDashboard" class="hidden">
+            <header>
+                <h1>[ PANEL PRINCIPAL ]</h1>
+                <div class="flex-row" style="justify-content:space-between; margin-bottom:1rem;">
+                    <span class="badge"><span class="icon-coin"></span> MONEDAS: <span id="lblCoins">0</span></span>
+                    <span class="badge" style="border-color:#F8F800; color:#F8F800;">NIVEL: <span id="lblLeccion">1</span></span>
+                </div>
+            </header>
+
+            <!-- MONITOR DE LA MASCOTA -->
+            <div class="card" style="padding: 5px;">
+                <div class="mascota-panel">
+                    <div class="big-render" id="petSprite"><div class="sp-egg"></div></div>
+                    <div class="nombre" id="petNombre">---</div>
+                    <div class="etapa" id="petEtapa">---</div>
+                    <div class="pixel-text" style="color:#F8B8F8; margin-top: 6px;" id="petMensaje">CONECTADO</div>
+                </div>
+            </div>
+
+            <!-- BARRAS DE ESTADO -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-header"><span>FELICIDAD</span><span id="txtFelicidad">0%</span></div>
+                    <div class="stat-bar"><div class="stat-fill fill-felicidad" id="barFelicidad"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-header"><span>SALUD</span><span id="txtHambre">0%</span></div>
+                    <div class="stat-bar"><div class="stat-fill fill-hambre" id="barHambre"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-header"><span>ENERGÍA</span><span id="txtCamp">0%</span></div>
+                    <div class="stat-bar"><div class="stat-fill fill-energia" id="barEnergia"></div></div>
+                </div>
+            </div>
+
+            <!-- CONTROL DE ACTIVIDADES Y JUEGOS -->
+            <div class="card">
+                <div class="pixel-text" style="margin-bottom:0.6rem; color:#F8F800;">[ ACTIVIDADES DISPONIBLES ]</div>
+                <div class="flex-row" style="justify-content: space-around;">
+                    <button class="btn btn-pink" id="btnAbrirTienda">TIENDA</button>
+                    <button class="btn btn-orange" id="btnJuegoDefensores">JUEGO 1</button>
+                    <button class="btn btn-green" id="btnJuegoRuta">JUEGO 2</button>
+                    <button class="btn btn-purple" id="btnJuegoPreguntas">JUEGO 3</button>
+                </div>
+            </div>
+
+            <!-- BLOQUES DE LECCIONES NIF -->
+            <div class="card">
+                <div class="pixel-text text-center" style="color:#F8F800; margin-bottom:0.8rem;">[ UNIDADES DE ESTUDIO (NIF) ]</div>
+                <div class="lessons-grid" id="lessonsContainer"></div>
+            </div>
+
+            <!-- PANEL DEL EXAMEN FINAL -->
+            <div class="card" style="border-color:#F83800;">
+                <div id="examContainer"></div>
+            </div>
+        </div>
+
+        <!-- ===== PANTALLA DE EVALUACIÓN / CUESTIONARIOS ===== -->
+        <div id="quizView" class="quiz-view hidden card">
+            <div class="quiz-question" id="quizPregunta">CARGANDO PREGUNTA...</div>
+            <div class="quiz-options" id="quizOpciones"></div>
+            <div class="quiz-feedback" id="quizFeedback"></div>
+            <div class="flex-row" style="margin-top:1.2rem;">
+                <button class="btn btn-red" id="btnSalirQuiz">SALIR</button>
+                <button class="btn btn-yellow" id="btnSiguiente" disabled>SIGUIENTE PREGUNTA</button>
+            </div>
+        </div>
+
+        <!-- ===== TIENDA DE ARTÍCULOS ===== -->
+        <div id="tiendaView" class="hidden card">
+            <div class="pixel-text text-center" style="color:#F8F800; font-size:1rem; margin-bottom:0.8rem;">[ ALMACÉN DE ARTÍCULOS ]</div>
+
+            <div class="shop-tabs">
+                <button class="shop-tab active" data-tab="disfraces">ACCESORIOS</button>
+                <button class="shop-tab" data-tab="comida">ALIMENTOS</button>
+            </div>
+
+            <div id="tabDisfraces">
+                <div class="flex-row" style="margin: 0.5rem 0;">
+                    <button class="btn btn-yellow" style="font-size:0.5rem; padding:0.4rem;" data-pet="panda">PANDA</button>
+                    <button class="btn btn-yellow" style="font-size:0.5rem; padding:0.4rem;" data-pet="ajolote">AJOLOTE</button>
+                    <button class="btn btn-yellow" style="font-size:0.5rem; padding:0.4rem;" data-pet="pez">PEZ</button>
+                    <button class="btn btn-yellow" style="font-size:0.5rem; padding:0.4rem;" data-pet="hamster">HÁMSTER</button>
+                </div>
+                <div class="shop-grid" id="tiendaGrid"></div>
+                <div id="tiendaFeedback" class="pixel-text text-center" style="color:#F8B8F8; min-height:1.2rem; margin-top:0.6rem;">SELECCIONA UN ARTÍCULO</div>
+                <div class="flex-row" style="margin-top:0.6rem;">
+                    <button class="btn btn-green" id="btnComprarEquipar" disabled>COMPRAR / EQUIPAR</button>
+                </div>
+            </div>
+
+            <div id="tabComida" class="hidden">
+                <div class="shop-grid" id="comidaGrid"></div>
+                <div id="comidaFeedback" class="pixel-text text-center" style="color:#F8B8F8; min-height:1.2rem; margin-top:0.5rem;"></div>
+            </div>
+
+            <div class="flex-row" style="margin-top:1.2rem;">
+                <button class="btn btn-red" id="btnCerrarTienda">VOLVER AL PANEL</button>
+            </div>
+        </div>
+
+        <!-- ===== EVALUACIÓN FINAL CULMINATORIA ===== -->
+        <div id="examenView" class="hidden">
+            <h2>[ EVALUACIÓN INTEGRAL FINAL ]</h2>
+            <div class="card" id="examenContenido">
+                <div id="examenPreguntaNum" class="pixel-text" style="color:#F8B800; margin-bottom: 5px;">PREGUNTA 00/20</div>
+                <div id="examenPregunta" class="pixel-text" style="color:#F8F800; margin-bottom:1rem; font-size:0.7rem;"></div>
+                <div id="examenOpciones" class="quiz-options"></div>
+                <div id="examenFeedback" class="quiz-feedback">PROCESANDO...</div>
+                <div class="flex-row" style="margin-top:1.2rem;">
+                    <button class="btn btn-red" id="btnSalirExamen">SALIR</button>
+                    <button class="btn btn-yellow" id="btnSiguienteExamen" disabled>CONTINUAR</button>
+                </div>
+                <div class="stat-bar" style="height:12px; margin-top:1rem;">
+                    <div id="examenProgreso" style="height:100%; background:#00B800; width:0%;"></div>
+                </div>
+            </div>
+
+            <div id="examenResultados" class="hidden card" style="text-align:center;">
+                <div class="big-render"><div class="sp-grad"></div></div>
+                <div id="examenResultTitulo" style="color:#F8F800; font-size:1rem; margin-bottom:0.5rem;">EVALUACIÓN COMPLETADA</div>
+                <div id="examenResultScore" style="color:#FFF; font-size:2rem; margin-bottom:0.5rem;">0%</div>
+                <div id="examenResultMsg" class="pixel-text" style="margin-bottom:1rem;"></div>
+                <div class="flex-row">
+                    <button class="btn btn-green" id="btnCertificado" style="display:none;">OBTENER CERTIFICADO</button>
+                    <button class="btn btn-yellow" id="btnReintentarExamen" style="display:none;">REINTENTAR</button>
+                    <button class="btn btn-red" id="btnVolverExamen">SALIR</button>
+                </div>
+            </div>
+
+            <!-- CERTIFICADO OFICIAL -->
+            <div id="certificadoView" class="hidden">
+                <div class="cert-wrapper" id="certificadoContenido">
+                    <h2>- CERTIFICADO DE ACREDITACIÓN -</h2>
+                    <p class="pixel-text" style="color:#F8B8F8;">SE OTORGA EL PRESENTE AL ALUMNO(A):</p>
+                    <div class="cert-name" id="certNombre">---</div>
+                    <div style="width:100%; height:4px; background:#F8F8F8; margin:1rem 0; box-shadow: 0 2px #000;"></div>
+                    <p class="pixel-text">POR HABER DEMOSTRADO CON ÉXITO SUS COMPETENCIAS EN CONTABILIDAD GENERAL Y FINANZAS BAJO LOS LINEAMIENTOS ACADÉMICOS DEL TES COACALCO.</p><br>
+                    <p class="pixel-text" id="certFecha" style="color:#F8F800;">--/--/----</p>
+                </div>
+                <div class="flex-row" style="margin-top:1rem;">
+                    <button class="btn btn-green" id="btnDescargarCert">DESCARGAR HTML</button>
+                    <button class="btn btn-red" id="btnVolverCert">CERRAR</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- CONTENEDOR FLUIDO PARA EJECUTAR LOS MINIJUEGOS EN LA MISMA VENTANA -->
+<div class="game-iframe-container" id="gameIframeContainer">
+    <button class="btn btn-red" id="btnCerrarJuego" style="margin-bottom: 8px;">CERRAR ACTIVIDAD [X]</button>
+    <iframe id="gameIframe" src="about:blank"></iframe>
+</div>
+
+<script>
+    const PETS = {
+        panda: { html: '<div class="sp-panda"></div>', name: 'PANDA' },
+        ajolote: { html: '<div class="sp-ajolote"></div>', name: 'AJOLOTE' },
+        pez: { html: '<div class="sp-pez"></div>', name: 'PEZ' },
+        hamster: { html: '<div class="sp-hamster"></div>', name: 'HÁMSTER' }
+    };
+
+    const EVOLUCION = [
+        { etapa: 'HUEVO CONTABLE', html: '<div class="sp-egg"></div>' },
+        { etapa: 'BEBÉ APRENDIZ', html: '<div class="sp-baby"></div>' },
+        { etapa: 'AUXILIAR JÚNIOR', html: '<div class="sp-kid"></div>' },
+        { etapa: 'CONTADOR TÉCNICO', html: '<div class="sp-teen"></div>' },
+        { etapa: 'LICENCIADO EN CONTABILIDAD', html: '<div class="sp-adult"></div>' },
+        { etapa: 'AUDITOR MAESTRO', html: '<div class="sp-grad"></div>' }
+    ];
+
+    const LECCIONES = [
+        { id: 1, titulo: 'U-01', preguntas: [
+            { q: '¿CUÁL ES EL OBJETIVO PRINCIPAL DE LA CONTABILIDAD?', ops: ['GENERAR GANANCIAS', 'PROVEER INFORMACIÓN PARA DECISIONES', 'PAGAR IMPUESTOS', 'REGISTRAR GASTOS'], correcta: 1 },
+            { q: '¿CUÁL ES LA FÓRMULA DEL BALANCE GENERAL?', ops: ['ACTIVO = PASIVO - CAPITAL', 'ACTIVO = PASIVO + CAPITAL', 'CAPITAL = ACTIVO + PASIVO', 'PASIVO = ACTIVO + CAPITAL'], correcta: 1 }
+        ]},
+        { id: 2, titulo: 'U-02', preguntas: [
+            { q: '¿CÓMO AUMENTAN LAS CUENTAS DE PASIVO?', ops: ['CON UN CARGO (DEBE)', 'CON UN ABONO (HABER)', 'CON UN DEBE', 'CON UN INGRESO'], correcta: 1 }
+        ]},
+        { id: 3, titulo: 'U-03', preguntas: [
+            { q: 'LA PARTIDA DOBLE DICTA QUE A TODO CARGO CORRESPONDE UN...', ops: ['ABONO', 'ACTIVO', 'GASTO', 'PASIVO'], correcta: 0 }
+        ]},
+        { id: 4, titulo: 'U-04', preguntas: [
+            { q: '¿QUÉ SIGNIFICAN LAS SIGLAS PEPS?', ops: ['PRIMERAS ENTRADAS, PRIMERAS SALIDAS', 'PRECIO ESTÁNDAR', 'PRODUCTOS EN INVENTARIO', 'PAGOS EFECTIVOS'], correcta: 0 }
+        ]},
+        { id: 5, titulo: 'U-05', preguntas: [
+            { q: '¿QUÉ MIDE LA RAZÓN DE LIQUIDEZ?', ops: ['CAPACIDAD DE PAGAR DEUDAS A CORTO PLAZO', 'LAS VENTAS TOTALES', 'LAS PÉRDIDAS TRIMESTRALES', 'EL CAPITAL SOCIAL'], correcta: 0 }
+        ]}
+    ];
+
+    const EXAMEN_PREGUNTAS = [
+        { q: '¿CUÁL ES LA DEFINICIÓN TÉCNICA DE CONTABILIDAD SEGÚN LAS NIF?', ops: ['UNA CIENCIA EXACTA ENCARGADA ÚNICAMENTE DE REGISTRAR EFECTIVO.', 'UNA TÉCNICA UTILIZADA PARA EL REGISTRO DE OPERACIONES QUE AFECTAN ECONÓMICAMENTE A UNA ENTIDAD Y PRODUCE INFORMACIÓN FINANCIERA.', 'EL PROCESO LEGAL PARA CALCULAR IMPUESTOS ANUALES DEL ESTADO.', 'UN SISTEMA DE ARCHIVO FÍSICO PARA RESGUARDAR FACTURAS.'], correcta: 1 },
+        { q: '¿CUÁL ES EL OBJETIVO PRINCIPAL DE LA INFORMACIÓN FINANCIERA?', ops: ['MAXIMIZAR VALOR DE LAS ACCIONES.', 'EVIDENCIA LEGAL ANTE AUDITORÍAS PENALES.', 'SER ÚTIL PARA LA TOMA DE DECISIONES ECONÓMICAS POR USUARIOS.', 'DEMOSTRAR QUE LOS ACTIVOS FIJOS NO SE DEPRECIAN.'], correcta: 2 },
+        { q: 'PARA SER "CONFIABLE", ¿QUÉ DEBE CUMPLIR LA INFORMACIÓN FINANCIERA?', ops: ['PUBLICARSE DIARIAMENTE EN MEDIOS.', 'REFLEJAR VERACIDAD DE OPERACIONES REALMENTE SUCEDIDAS.', 'CONTENER ÚNICAMENTE ESTIMACIONES FUTURAS.', 'SER COMPRENSIBLE SOLO PARA CONTADORES PÚBLICOS.'], correcta: 1 },
+        { q: '¿CUÁL ES UN USUARIO EXTERNO DE LA INFORMACIÓN FINANCIERA?', ops: ['EL DIRECTOR GENERAL DE OPERACIONES.', 'EL GERENTE DE RECURSOS HUMANOS.', 'UN BANCO COMERCIAL EVALUANDO UN CRÉDITO.', 'EL SUPERVISOR DE LA LÍNEA DE PRODUCCIÓN.'], correcta: 2 },
+        { q: 'DISTINCIÓN JURÍDICA ENTRE PERSONA FÍSICA Y MORAL:', ops: ['FÍSICA ES UNA SOLA PERSONA; MORAL ES UNA AGRUPACIÓN DE PERSONAS.', 'FÍSICAS NO LLEVAN CONTABILIDAD; MORALES SÍ.', 'MORALES SON SIEMPRE SIN FINES DE LUCRO.', 'FÍSICAS TIENEN PATRIMONIO ILIMITADO NO MONETARIO.'], correcta: 0 },
+        { q: 'ECUACIÓN CONTABLE FUNDAMENTAL:', ops: ['ACTIVO = PASIVO - CAPITAL', 'PASIVO = ACTIVO + CAPITAL', 'ACTIVO = PASIVO + CAPITAL', 'CAPITAL = PASIVO - ACTIVO'], correcta: 2 },
+        { q: '¿CÓMO SE CLASIFICAN LOS ELEMENTOS DEL ACTIVO?', ops: ['POR GRADO DE EXIGIBILIDAD.', 'POR GRADO DE DISPONIBILIDAD (FACILIDAD DE CONVERSIÓN A EFECTIVO).', 'POR ORDEN ALFABÉTICO.', 'SEGÚN SE COMPRARON CON RECURSOS PROPIOS O PRÉSTAMOS.'], correcta: 1 },
+        { q: 'UN TERRENO ADQUIRIDO PARA FUTURAS OFICINAS ES UN:', ops: ['ACTIVO CORTO PLAZO (CIRCULANTE).', 'ACTIVO LARGO PLAZO (NO CIRCULANTE).', 'CAPITAL CONTABLE DIFERIDO.', 'PASIVO FIJO CONTINGENTE.'], correcta: 1 },
+        { q: '¿QUÉ REPRESENTA EL CAPITAL CONTABLE?', ops: ['EL EFECTIVO DEPOSITADO EN BANCOS.', 'DEUDAS TOTALES CON PROVEEDORES.', 'EL PATRIMONIO NETO INTEGRADO POR APORTACIONES Y UTILIDADES/PÉRDIDAS.', 'RETENCIONES DE IMPUESTOS A TRABAJADORES.'], correcta: 2 },
+        { q: 'EL ESTADO DE RESULTADOS ES UN ESTADO:', ops: ['ESTÁTICO QUE MUESTRA BIENES A UNA FECHA.', 'DINÁMICO QUE MUESTRA INGRESOS, COSTOS Y GASTOS DEVENGADOS.', 'PROYECTADO QUE ESTIMA FLUJO FUTURO.', 'DESGLOSE DETALLADO DEL INVENTARIO AL CIERRE.'], correcta: 1 },
+        { q: 'CÁLCULO DE LA UTILIDAD BRUTA:', ops: ['VENTAS NETAS - GASTOS DE ADMINISTRACIÓN', 'VENTAS NETAS - COSTO DE VENTAS', 'UTILIDAD DE OPERACIÓN - IMPUESTOS', 'VENTAS TOTALES - GASTOS DE VENTA'], correcta: 1 },
+        { q: 'EN PARTIDA DOBLE "CARGAR" Y "ABONAR" SIGNIFICA:', ops: ['REGISTRAR EN HABER Y DEBE RESPECTIVAMENTE.', 'PAGAR DEUDA Y RECIBIR PRÉSTAMO.', 'REGISTRAR EN LA COLUMNA IZQUIERDA (DEBE) Y DERECHA (HABER) RESPECTIVAMENTE.', 'OPERACIONES DE INGRESOS Y GASTOS EXCLUSIVAMENTE.'], correcta: 2 },
+        { q: 'REGLAS DEL CARGO Y ABONO PARA PASIVO Y CAPITAL:', ops: ['AUMENTAN CON CARGO, DISMINUYEN CON ABONO.', 'DISMINUYEN CON CARGO, AUMENTAN CON ABONO.', 'SE CARGAN Y ABONAN SIMULTÁNEAMENTE POR LA MISMA CANTIDAD.', 'SOLO ACEPTAN CARGOS AL FINAL DEL EJERCICIO.'], correcta: 1 },
+        { q: 'VENTA DE MERCANCÍA EN EFECTIVO. ASIENTO:', ops: ['CARGO A CLIENTES / ABONO A PROVEEDORES.', 'CARGO A CAJA O BANCOS / ABONO A VENTAS.', 'CARGO A VENTAS / ABONO A CAJA O BANCOS.', 'CARGO A GASTOS / ABONO A CAPITAL.'], correcta: 1 },
+        { q: 'DESVENTAJA DEL SISTEMA ANALÍTICO O PORMENORIZADO:', ops: ['REQUIERE SOFTWARE CON IA.', 'NO PERMITE CONOCER INVENTARIO FINAL NI COSTO DE VENTAS DE INMEDIATO.', 'SATURA LA CUENTA DE ALMACÉN.', 'ESTÁ PROHIBIDO INTERNACIONALMENTE.'], correcta: 1 },
+        { q: 'CUENTAS EXCLUSIVAS DE INVENTARIOS PERPETUOS:', ops: ['COMPRAS, VENTAS, DEVOLUCIONES.', 'ALMACÉN, COSTO DE VENTAS Y VENTAS.', 'INVENTARIO INICIAL, FINAL Y UTILIDAD.', 'MERCANCÍAS GENERALES, PÉRDIDAS Y GANANCIAS.'], correcta: 1 },
+        { q: 'BAJO EL MÉTODO PEPS, EL INVENTARIO FINAL QUEDA VALUADO A:', ops: ['PRECIOS DE ADQUISICIÓN MÁS ANTIGUOS.', 'COSTO PROMEDIO PONDERADO.', 'PRECIOS DE ADQUISICIÓN MÁS RECIENTES.', 'VALOR DE MERCADO ESTIMADO DEL AÑO PRÓXIMO.'], correcta: 2 },
+        { q: '¿PARA QUÉ SE UTILIZA UNA PÓLIZA DE DIARIO?', ops: ['REGISTRAR INGRESOS EN EFECTIVO.', 'REGISTRAR SALIDAS POR TRANSFERENCIA EMITIDA.', 'OPERACIONES QUE AFECTAN LA SITUACIÓN PERO NO IMPLICAN ENTRADA/SALIDA DE FONDOS.', 'EXCLUSIVAMENTE PARA PAGO DE NÓMINA.'], correcta: 2 },
+        { q: 'MÉTODO DE PORCIENTOS INTEGRALES CONSISTE EN:', ops: ['COMPARAR SALDOS CON COMPETIDORES EXTRANJEROS.', 'REDUCIR INFORMACIÓN A PORCENTAJES SOBRE UNA CIFRA BASE DE 100%.', 'MULTIPLICAR CUENTAS POR TASA DE INFLACIÓN.', 'PROMEDIAR UTILIDADES DE DIEZ AÑOS PASADOS.'], correcta: 1 },
+        { q: 'ACTIVO CIRC $200K, INVENTARIO $50K, PASIVO CP $100K. PRUEBA DEL ÁCIDO:', ops: ['RESULTADO 2.0; NO PUEDE PAGAR SIN VENDER MERCANCÍA.', 'RESULTADO 0.5; SERIOS PROBLEMAS DE LIQUIDEZ.', 'RESULTADO 1.5; TIENE $1.50 DE ACTIVOS ULTRA-LÍQUIDOS POR $1.00 DE DEUDA CP.', 'RESULTADO 2.5; EXCESO PELIGROSO DE CAPITAL.'], correcta: 2 }
+    ];
+
+    const COMIDA = [
+        { id: 'manzana', nombre: 'MANZANA', efecto: { hambre: -15, felicidad: 5 }, precio: 10 },
+        { id: 'carne', nombre: 'CARNE', efecto: { hambre: -30, energia: 10 }, precio: 25 },
+        { id: 'pescado', nombre: 'PESCADO', efecto: { hambre: -20, felicidad: 10 }, precio: 20 },
+        { id: 'helado', nombre: 'HELADO', efecto: { felicidad: 20, energia: 5 }, precio: 15 }
+    ];
+
+    const DISFRACES = {
+        panda: {
+            base: { nombre: 'ESTÁNDAR', html: '<div class="sp-panda"></div>' },
+            astronauta: { nombre: 'TRAJE ESPACIAL', html: '<div class="sp-panda" style="filter:invert(1)"></div>' },
+            chef: { nombre: 'GORRO DE CHEF', html: '<div class="sp-panda" style="background:#F8F800"></div>' }
+        },
+        ajolote: {
+            base: { nombre: 'ESTÁNDAR', html: '<div class="sp-ajolote"></div>' },
+            vaquero: { nombre: 'SOMBRERO VAQUERO', html: '<div class="sp-ajolote" style="filter:hue-rotate(90deg)"></div>' }
+        },
+        pez: {
+            base: { nombre: 'ESTÁNDAR', html: '<div class="sp-pez"></div>' },
+            pirata: { nombre: 'PARCHE PIRATA', html: '<div class="sp-pez" style="filter:grayscale(1)"></div>' }
+        },
+        hamster: {
+            base: { nombre: 'ESTÁNDAR', html: '<div class="sp-hamster"></div>' },
+            doctor: { nombre: 'BATA MÉDICA', html: '<div class="sp-hamster" style="filter:brightness(1.4)"></div>' }
+        }
+    };
+
+    const state = {
+        nombre: '', mascotaKey: 'panda', mascotaNombre: 'MASC_01', etapa: 0,
+        felicidad: 70, hambre: 50, energia: 80, monedas: 120,
+        leccionesCompletadas: {}, progresoLecciones: {},
+        disfracesComprados: { panda: ['base'], ajolote: ['base'], pez: ['base'], hamster: ['base'] },
+        disfrazEquipado: { panda: 'base', ajolote: 'base', pez: 'base', hamster: 'base' },
+        examenCompletado: false, examenAprobado: false, examenScore: 0, examenRespuestas: []
+    };
+
+    const $ = id => document.getElementById(id);
+    const pantallaRegistro = $('pantallaRegistro');
+    const pantallaDashboard = $('pantallaDashboard');
+    const quizView = $('quizView');
+    const tiendaView = $('tiendaView');
+    const examenView = $('examenView');
+
+    function guardarEstado() { localStorage.setItem('contagochi_16bit_state', JSON.stringify(state)); }
+    function cargarEstado() {
+        const data = localStorage.getItem('contagochi_16bit_state');
+        if (data) { try { Object.assign(state, JSON.parse(data)); return true; } catch(e) {} }
+        return false;
+    }
+
+    function mostrarPantalla(elemento) {
+        [pantallaRegistro, pantallaDashboard, quizView, tiendaView, examenView].forEach(el => el.classList.add('hidden'));
+        if (elemento) elemento.classList.remove('hidden');
+    }
+
+    function getPetSpriteHTML() {
+        const pet = state.mascotaKey;
+        const disfrazKey = state.disfrazEquipado[pet] || 'base';
+        return DISFRACES[pet]?.[disfrazKey]?.html || PETS[pet]?.html || '<div class="sp-egg"></div>';
+    }
+
+    function renderDashboard() {
+        const etapaData = EVOLUCION[Math.min(state.etapa, EVOLUCION.length - 1)];
+        $('petSprite').innerHTML = getPetSpriteHTML();
+        $('petNombre').textContent = state.mascotaNombre;
+        $('petEtapa').textContent = etapaData.etapa;
+        $('lblCoins').textContent = state.monedas;
+
+        $('txtFelicidad').textContent = state.felicidad + '%';
+        $('barFelicidad').style.width = state.felicidad + '%';
+        $('txtHambre').textContent = state.hambre + '%';
+        $('barHambre').style.width = state.hambre + '%';
+        $('txtCamp').textContent = state.energia + '%';
+        $('barEnergia').style.width = state.energia + '%';
+
+        renderLecciones();
+        renderExamenFinal();
+    }
+
+    function renderLecciones() {
+        const container = $('lessonsContainer'); container.innerHTML = '';
+        LECCIONES.forEach((lec, idx) => {
+            const card = document.createElement('div'); card.className = 'lesson-card';
+            const completada = state.leccionesCompletadas[lec.id] || false;
+            const bloqueada = idx > 0 && !state.leccionesCompletadas[LECCIONES[idx-1].id];
+            if (bloqueada) card.classList.add('locked');
+            if (!bloqueada && !completada) card.classList.add('active');
+
+            let statusText = '<span class="status-disp">LISTO</span>';
+            if (completada) statusText = '<span class="status-done">OK</span>';
+            else if (bloqueada) statusText = '<span class="status-lock">BLOQ</span>';
+
+            card.innerHTML = `<div class="name">${lec.titulo}</div><div class="status">${statusText}</div>`;
+            if (!bloqueada && !completada) { card.onclick = () => iniciarLeccion(idx); }
+            container.appendChild(card);
+        });
+    }
+
+    function renderExamenFinal() {
+        const container = $('examContainer');
+        const todasCompletadas = LECCIONES.every(l => state.leccionesCompletadas[l.id]);
+        const div = document.createElement('div'); div.className = 'exam-card';
+        if (!todasCompletadas) div.classList.add('locked');
+
+        if (state.examenCompletado) {
+            div.innerHTML = `<div style="color:#00B800; font-size:0.6rem;">[ EXAMEN FINAL REALIZADO: ${state.examenScore}% ]</div>`;
+        } else if (todasCompletadas) {
+            div.innerHTML = `<div style="color:#F8F800; font-size:0.6rem;">[ REQUISITOS CUMPLIDOS: INICIAR EVALUACIÓN ]</div>`;
+            div.onclick = () => iniciarExamen();
+        } else {
+            div.innerHTML = `<div style="color:#F83800; font-size:0.6rem;">[ EVALUACIÓN COMPLETA BLOQUEADA ]</div>`;
+        }
+        container.innerHTML = ''; container.appendChild(div);
+    }
+
+    let mascotaSeleccionada = 'panda';
+    document.querySelectorAll('.pet-option').forEach(el => {
+        el.addEventListener('click', () => {
+            document.querySelectorAll('.pet-option').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected'); mascotaSeleccionada = el.dataset.pet;
+            $('petPreviewSprite').innerHTML = PETS[mascotaSeleccionada].html;
+            $('petPreviewName').textContent = PETS[mascotaSeleccionada].name;
+        });
+    });
+
+    $('btnIniciar').addEventListener('click', () => {
+        const nombre = $('inputNombre').value.trim().toUpperCase();
+        const mNom = $('inputMascota').value.trim().toUpperCase() || 'CONTAMÓN';
+        if (!nombre) { $('registroFeedback').textContent = 'ERROR: NOMBRE REQUERIDO'; return; }
+        state.nombre = nombre; state.mascotaKey = mascotaSeleccionada; state.mascotaNombre = mNom;
+        guardarEstado(); mostrarPantalla(pantallaDashboard); renderDashboard();
+    });
+
+    let leccionActual = 0, preguntaActual = 0, esperandoRespuesta = false;
+    function iniciarLeccion(idx) { leccionActual = idx; preguntaActual = 0; mostrarPantalla(quizView); cargarPregunta(); }
+
+    function cargarPregunta() {
+        const lec = LECCIONES[leccionActual];
+        if (preguntaActual >= lec.preguntas.length) {
+            state.leccionesCompletadas[lec.id] = true;
+            state.etapa = Math.min(Object.values(state.leccionesCompletadas).filter(v => v).length, EVOLUCION.length - 1);
+            guardarEstado(); renderDashboard(); mostrarPantalla(pantallaDashboard); return;
+        }
+        const p = lec.preguntas[preguntaActual];
+        $('quizPregunta').textContent = p.q;
+        const container = $('quizOpciones'); container.innerHTML = '';
+        p.ops.forEach((opt, i) => {
+            const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.textContent = `${opt}`;
+            btn.onclick = () => responderPregunta(i, p.correcta, btn);
+            container.appendChild(btn);
+        });
+        $('quizFeedback').textContent = ''; $('btnSiguiente').disabled = true; esperandoRespuesta = false;
+    }
+
+    function responderPregunta(sel, corr, btn) {
+        if (esperandoRespuesta) return; esperandoRespuesta = true;
+        const btns = $('quizOpciones').querySelectorAll('.opt-btn'); btns.forEach(b => b.disabled = true);
+        if (sel === corr) { btn.classList.add('correct'); $('quizFeedback').textContent = '¡CORRECTO! +20 MONEDAS'; state.monedas += 20; }
+        else { btn.classList.add('wrong'); btns[corr].classList.add('correct'); $('quizFeedback').textContent = 'RESPUESTA INCORRECTA.'; }
+        $('btnSiguiente').disabled = false; guardarEstado();
+    }
+
+    $('btnSiguiente').addEventListener('click', () => { preguntaActual++; cargarPregunta(); });
+    $('btnSalirQuiz').addEventListener('click', () => { mostrarPantalla(pantallaDashboard); renderDashboard(); });
+
+    let tiendaPet = 'panda', tiendaSeleccion = 'base', tiendaTabActual = 'disfraces';
+    document.querySelectorAll('.shop-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active'); tiendaTabActual = tab.dataset.tab;
+            if (tiendaTabActual === 'disfraces') { $('tabDisfraces').classList.remove('hidden'); $('tabComida').classList.add('hidden'); renderTiendaDisfraces(); }
+            else { $('tabDisfraces').classList.add('hidden'); $('tabComida').classList.remove('hidden'); renderTiendaComida(); }
+        });
+    });
+
+    function renderTiendaDisfraces() {
+        const grid = $('tiendaGrid'); grid.innerHTML = '';
+        const disfraces = DISFRACES[tiendaPet] || {};
+        Object.keys(disfraces).forEach(key => {
+            const d = disfraces[key];
+            const owned = state.disfracesComprados[tiendaPet]?.includes(key) || false;
+            const eq = state.disfrazEquipado[tiendaPet] === key;
+            const div = document.createElement('div'); div.className = 'shop-item';
+            if (owned) div.classList.add('owned'); if (eq) div.classList.add('equipped');
+            div.innerHTML = `<div style="transform:scale(1.3); margin:6px 0;">${d.html}</div><span class="name">${d.nombre}</span><span class="price">${owned ? 'COMPRADO' : '100 C'}</span>`;
+            div.onclick = () => {
+                tiendaSeleccion = key;
+                if (eq) { $('tiendaFeedback').textContent = 'ARTÍCULO EQUIPADO Y ACTIVO'; $('btnComprarEquipar').disabled = true; }
+                else if (owned) { $('tiendaFeedback').textContent = 'LISTO PARA EQUIPAR'; $('btnComprarEquipar').disabled = false; $('btnComprarEquipar').textContent = 'EQUIPAR'; }
+                else { $('tiendaFeedback').textContent = 'COSTO: 100 MONEDAS'; $('btnComprarEquipar').disabled = false; $('btnComprarEquipar').textContent = 'COMPRAR'; }
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    function renderTiendaComida() {
+        const grid = $('comidaGrid'); grid.innerHTML = '';
+        COMIDA.forEach(item => {
+            const div = document.createElement('div'); div.className = 'shop-item';
+            div.innerHTML = `<span class="name">${item.nombre}</span><span class="price">${item.price} C</span>`;
+            div.onclick = () => {
+                if (state.monedas < item.precio) { $('comidaFeedback').textContent = 'MONEDAS INSUFICIENTES'; return; }
+                state.monedas -= item.precio;
+                if (item.efecto.hambre) state.hambre = Math.min(100, Math.max(0, state.hambre + item.efecto.hambre));
+                if (item.efecto.felicidad) state.felicidad = Math.min(100, Math.max(0, state.felicidad + item.efecto.felicidad));
+                guardarEstado(); renderDashboard(); $('comidaFeedback').textContent = 'ALIMENTO CONSUMIDO';
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    $('btnAbrirTienda').addEventListener('click', () => { tiendaPet = state.mascotaKey; mostrarPantalla(tiendaView); renderTiendaDisfraces(); });
+    $('btnCerrarTienda').addEventListener('click', () => { mostrarPantalla(pantallaDashboard); renderDashboard(); });
+    $('btnComprarEquipar').addEventListener('click', () => {
+        const p = tiendaPet, k = tiendaSeleccion;
+        const owned = state.disfracesComprados[p]?.includes(k) || false;
+        if (owned) { state.disfrazEquipado[p] = k; }
+        else if (state.monedas >= 100) { state.monedas -= 100; state.disfracesComprados[p].push(k); state.disfrazEquipado[p] = k; }
+        renderTiendaDisfraces(); renderDashboard(); guardarEstado();
+    });
+
+    let examIdx = 0;
+    function iniciarExamen() { examIdx = 0; state.examenRespuestas = []; mostrarPantalla(examenView); $('examenContenido').classList.remove('hidden'); $('examenResultados').classList.add('hidden'); cargarPreguntaExamen(); }
+    
+    function cargarPreguntaExamen() {
+        if (examIdx >= EXAMEN_PREGUNTAS.length) { finalizarExamen(); return; }
+        const p = EXAMEN_PREGUNTAS[examIdx];
+        $('examenPreguntaNum').textContent = `PREGUNTA: ${examIdx+1}/${EXAMEN_PREGUNTAS.length}`;
+        $('examenPregunta').textContent = p.q;
+        const container = $('examenOpciones'); container.innerHTML = '';
+        p.ops.forEach((opt, i) => {
+            const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.textContent = opt;
+            btn.onclick = () => {
+                const corr = i === p.correcta; state.examenRespuestas.push(corr);
+                if (corr) btn.classList.add('correct'); else btn.classList.add('wrong');
+                $('btnSiguienteExamen').disabled = false;
+            };
+            container.appendChild(btn);
+        });
+        $('btnSiguienteExamen').disabled = true;
+        $('examenProgreso').style.width = Math.round((examIdx / EXAMEN_PREGUNTAS.length) * 100) + '%';
+    }
+
+    $('btnSiguienteExamen').addEventListener('click', () => { examIdx++; cargarPreguntaExamen(); });
+
+    function finalizarExamen() {
+        const correctas = state.examenRespuestas.filter(a => a).length;
+        const score = Math.round((correctas / EXAMEN_PREGUNTAS.length) * 100);
+        state.examenCompletado = true; state.examenScore = score; state.examenAprobado = score >= 90;
+        if (state.examenAprobado) { state.etapa = EVOLUCION.length - 1; state.monedas += 300; }
+        guardarEstado();
+        $('examenContenido').classList.add('hidden'); $('examenResultados').classList.remove('hidden');
+        $('examenResultScore').textContent = `${score}%`;
+        $('btnCertificado').style.display = state.examenAprobado ? 'inline-block' : 'none';
+        $('btnReintentarExamen').style.display = state.examenAprobado ? 'none' : 'inline-block';
+        renderDashboard();
+    }
+
+    $('btnVolverExamen').addEventListener('click', () => { mostrarPantalla(pantallaDashboard); renderDashboard(); });
+    $('btnSalirExamen').addEventListener('click', () => { mostrarPantalla(pantallaDashboard); renderDashboard(); });
+    $('btnReintentarExamen').addEventListener('click', () => iniciarExamen());
+    
+    $('btnCertificado').addEventListener('click', () => {
+        $('examenResultados').classList.add('hidden'); $('certificadoView').classList.remove('hidden');
+        $('certNombre').textContent = state.nombre;
+        $('certFecha').textContent = new Date().toLocaleDateString('es-MX');
+    });
+    $('btnVolverCert').addEventListener('click', () => { $('certificadoView').classList.add('hidden'); $('examenResultados').classList.remove('hidden'); });
+    $('btnDescargarCert').addEventListener('click', () => {
+        const h = `<html><body style="background:#000;color:#FFF;font-family:monospace;text-align:center;padding:50px;"><div style="border:5px solid #FFF;padding:20px;"><h2>CERTIFICADO DE ACREDITACIÓN</h2><h1>${state.nombre}</h1></div></body></html>`;
+        const blob = new Blob([h], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `CERTIFICADO_${state.nombre}.html`; a.click();
+    });
+
+    function abrirJuego(url) { $('gameIframe').src = url; $('gameIframeContainer').style.display = 'flex'; }
+    $('btnCerrarJuego').addEventListener('click', () => { $('gameIframeContainer').style.display = 'none'; $('gameIframe').src = 'about:blank'; });
+    $('btnJuegoDefensores').addEventListener('click', () => abrirJuego('DEFENSORES DEL DEBE Y EL HABER.html'));
+    $('btnJuegoRuta').addEventListener('click', () => abrirJuego('RUTA AL BALANCE FINAL.html'));
+    $('btnJuegoPreguntas').addEventListener('click', () => abrirJuego('QUIZ RETRO CONTABLE.html'));
+
+    if (cargarEstado() && state.nombre) { mostrarPantalla(pantallaDashboard); renderDashboard(); }
+    else { mostrarPantalla(pantallaRegistro); }
+</script>
+</body>
+</html>
